@@ -207,12 +207,14 @@ public class NewspaperRecognizerPlugin extends AbstractStepPlugin implements ISt
             return gson.toJson(new PluginData());
         }
         List<NewspaperPage> pages = state.data().getPages();
+
+        Process process = this.myStep.getProzess();
+        String imageDir = process.getImagesTifDirectory(true);
+        Map<String, Long> imageFolderLastModified = StorageProvider.getInstance().listLastModifiedDates(imageDir);
+
         if (pages.stream().anyMatch(p -> p.getImage() == null)) {
-            Process process = this.myStep.getProzess();
-            String imageDir = process.getImagesTifDirectory(true);
             int order = 0;
             for (NewspaperPage page : pages) {
-                Map<String, Long> imageFolderLastModified = StorageProvider.getInstance().listLastModifiedDates(imageDir);
                 Image image = new Image(process, imageDir, page.getFilename(), order++, 500, imageFolderLastModified);
                 // Due to GSON serialization issues, we remove the `imagePath` property of the image to avoid its serialization.
                 // It's not required for our purposes anyway!
