@@ -11,7 +11,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
-import java.util.regex.Pattern;
 
 import org.apache.commons.lang3.StringUtils;
 
@@ -129,7 +128,7 @@ public class MetsWriter {
     private void writeLabel(DocStruct page, String label) throws UGHException {
         String normalized = PageLabels.normalize(label);
         boolean uncounted = normalized.isEmpty() || "\u2013".equals(normalized);
-        MetadataAccess.setFirst(page, ruleset.metadataType(LOG_PAGE_NO), uncounted ? UNCOUNTED : label.trim());
+        MetadataAccess.setFirst(page, ruleset.metadataType(LOG_PAGE_NO), uncounted ? UNCOUNTED : normalized);
     }
 
     private static void removePage(DigitalDocument dd, DocStruct boundBook, DocStruct page) {
@@ -266,8 +265,8 @@ public class MetsWriter {
     }
 
     /**
-     * Puts the blocks among the children into page order. Every other child (hidden data) keeps its position: the blocks are
-     * only redistributed over the positions blocks already occupy.
+     * Puts the blocks among the children into page order. Every other child (hidden data) keeps its position: the blocks are only redistributed over
+     * the positions blocks already occupy.
      */
     private static void sortChildren(DocStruct parent, Set<DocStruct> blocks, Map<DocStruct, Integer> index) {
         List<DocStruct> children = PageIndex.children(parent);
